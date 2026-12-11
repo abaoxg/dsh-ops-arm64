@@ -26,11 +26,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-          cache: npm
 
-      - name: Install
-        run: npm ci --no-audit --no-fund
-
+      # No dependencies: the test runner is Node's own and the package ships
+      # none. A lockfile and `npm ci` would only add a failure mode.
       - name: Test
         run: npm test
 
