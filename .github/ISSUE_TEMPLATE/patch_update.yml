@@ -1,0 +1,36 @@
+---
+name: Patch needs updating
+about: apply refused after an upstream upgrade
+title: 'patch: '
+labels: upstream-change
+assignees: ''
+---
+
+## Which patches went stale
+
+```
+$ node src/cli.mjs status --profile web
+<!-- paste the STALE / CONFLICT rows -->
+```
+
+## Upstream version
+
+<!-- node -p "require('dsh-ops/package.json').version" -->
+
+## The new upstream text
+
+<!--
+Paste the few lines around the changed anchor, and the path.
+This is the part that makes a fix take ten minutes instead of an hour.
+-->
+
+```js
+// lib/path/to/file.js  (around line N)
+```
+
+## Did behaviour change?
+
+<!--
+If the upstream change also fixed the underlying issue, say so — the patch may
+need removing rather than updating.
+-->

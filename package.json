@@ -1,0 +1,49 @@
+{
+  "name": "dsh-ops-arm64",
+  "version": "1.0.0",
+  "description": "Make dsh-ops work on platforms upstream does not ship native runtimes for, starting with Linux arm64.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "dsh-ops-arm64": "./src/cli.mjs"
+  },
+  "exports": {
+    ".": "./src/engine.mjs",
+    "./patches": "./src/patch-source.mjs"
+  },
+  "files": [
+    "src",
+    "scripts",
+    "docs",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": "^22.19 || >=24"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "status": "node src/cli.mjs status",
+    "list": "node src/cli.mjs list"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-ops",
+    "deepseek-harness",
+    "linux-arm64",
+    "aarch64",
+    "android",
+    "proot",
+    "termux"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abaoxg/dsh-ops-arm64.git"
+  },
+  "bugs": {
+    "url": "https://github.com/abaoxg/dsh-ops-arm64/issues"
+  },
+  "homepage": "https://github.com/abaoxg/dsh-ops-arm64#readme"
+}

@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Backups written by `dsh-ops-arm64 apply`
+.dsh-ops-arm64/
+
+# Local build output
+dist/
+*.tgz
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
+npm-debug.log*

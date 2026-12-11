@@ -1,0 +1,37 @@
+---
+name: Bug report
+about: Something does not work as documented
+title: ''
+labels: bug
+assignees: ''
+---
+
+## What happened
+
+<!-- The actual behaviour, including any error text. -->
+
+## What you expected
+
+<!-- The documented or intended behaviour. -->
+
+## Environment
+
+| | |
+|---|---|
+| `dsh-ops` version | <!-- node -p "require('dsh-ops/package.json').version" --> |
+| dsh-ops-arm64 version | |
+| Host target | <!-- e.g. linux-arm64 --> |
+| OS / distro | |
+| Node | <!-- node -v --> |
+| DSH version | |
+
+## Diagnostics
+
+```
+$ node src/cli.mjs status --profile web
+<!-- paste here -->
+```
+
+## Anything else
+
+<!-- Logs, screenshots, what you already tried. -->

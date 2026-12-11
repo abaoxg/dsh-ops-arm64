@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test on Node ${{ matrix.node }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+        node: [22, 24]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Test
+        run: npm test
+
+      - name: CLI smoke test
+        run: |
+          node src/cli.mjs --version
+          node src/cli.mjs list --target linux-arm64 | tail -3
+
+  lint:
+    name: Syntax and metadata
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check every module parses
+        run: |
+          set -e
+          for f in src/*.mjs scripts/*.mjs test/*.mjs; do
+            node --check "$f"
+            echo "ok  $f"
+          done
+
+      - name: Validate package metadata
+        run: |
+          node -e "
+          const p = require('./package.json');
+          const required = ['name', 'version', 'description', 'license', 'repository', 'bin', 'exports'];
+          const missing = required.filter(k => !p[k]);
+          if (missing.length) { console.error('missing:', missing.join(', ')); process.exit(1); }
+          if (p.version.match(/REPLACE|OWNER|TODO/)) { console.error('placeholder in version'); process.exit(1); }
+          console.log('metadata ok:', p.name + '@' + p.version);
+          "
+
+      - name: No placeholders left in tracked files
+        run: |
+          if grep -rn --include='*.md' --include='*.json' --include='*.mjs' -E 'REPLACE_OWNER|OWNER/dsh-ops-arm64' . \
+             --exclude-dir=node_modules --exclude-dir=.git; then
+            echo "::error::placeholders remain; replace them before merging"
+            exit 1
+          fi
+          echo "no placeholders found"
+
+      - name: Shell script syntax
+        run: |
+          for f in scripts/*.sh; do bash -n "$f" && echo "ok  $f"; done

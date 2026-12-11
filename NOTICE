@@ -1,0 +1,38 @@
+dsh-ops-arm64
+Copyright (c) 2026 dsh-ops-arm64 contributors
+
+================================================================
+UPSTREAM
+================================================================
+
+This project is not affiliated with, endorsed by, or sponsored by the
+maintainers of dsh-ops or DeepSeek.
+
+Upstream project:  dsh-ops
+Upstream source:   https://github.com/T-Auto/dsh-ops
+Upstream author:   T-Auto and the dsh-ops contributors
+Upstream license:  MIT
+
+The patches in this repository modify source files of an installed copy of
+dsh-ops. No upstream source is redistributed here; the test fixtures in
+`test/fixtures/pristine.mjs` are short excerpts of upstream files, included
+solely to verify that each patch anchor still matches.
+
+================================================================
+LICENSE
+================================================================
+
+dsh-ops-arm64 is licensed under the MIT License. The license text is in
+`LICENSE`.
+
+Because the patched files originate from an MIT-licensed project, any
+redistribution of a patched dsh-ops tree must retain the upstream copyright
+notice and license. See the upstream `LICENSE` file in the installed package.
+
+================================================================
+TRADEMARKS
+================================================================
+
+"DeepSeek", "DeepSeek Harness", "DSH", "dsh-ops", and any associated marks are
+the property of their respective owners. They are used here descriptively, to
+name the software this project interoperates with.
