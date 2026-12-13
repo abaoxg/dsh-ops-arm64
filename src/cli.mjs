@@ -47,7 +47,7 @@ Options
   --target <t>       Override the detected target, e.g. linux-arm64.
   --dry-run          With apply: report what would change, write nothing.
   --only <ids>       Comma-separated patch ids to restrict the run.
-  --json            Machine-readable output on stdout.
+  --json             Machine-readable output on stdout.
   -h, --help         This text.
   -V, --version      Print the version.
 

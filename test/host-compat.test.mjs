@@ -56,7 +56,7 @@ test('anchor drift refuses whole migration before any mutation', t => {
   fs.writeFileSync(path.join(root, 'lib/consumer/mount.js'), 'unexpected upstream source');
   assert.throws(() => applyHostCompatibility({ root, dshVersion: '0.3.0-rc.1' }), { code: 'ERR_HOST_ANCHOR' });
   assert.equal(fs.readFileSync(manifest, 'utf8'), before);
-  assert.equal(fs.existsSync(path.join(root, 'lib/adapter/dsh/modern-consumer.js')), false);
+  assert.equal(fs.existsSync(path.join(root, 'presets/ops-ptc-modern.patch.yml')), false);
 });
 
 test('symlink escape is refused before writing', t => {
