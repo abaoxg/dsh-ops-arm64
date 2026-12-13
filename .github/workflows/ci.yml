@@ -37,6 +37,35 @@ jobs:
           node src/cli.mjs --version
           node src/cli.mjs list --target linux-arm64 | tail -3
 
+  releases:
+    name: Upstream ${{ matrix.release }} on Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ['0.5.3', '0.5.4', '0.5.5', '0.5.7']
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Download pristine npm release without install scripts
+        env:
+          RELEASE: ${{ matrix.release }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/dsh-ops-release"
+          npm pack "dsh-ops@$RELEASE" --ignore-scripts --silent --pack-destination "$RUNNER_TEMP/dsh-ops-release"
+          tar -xzf "$RUNNER_TEMP/dsh-ops-release/dsh-ops-$RELEASE.tgz" -C "$RUNNER_TEMP/dsh-ops-release"
+      - name: Verify real anchors, idempotence and refusal of broken anchors
+        run: node scripts/verify-releases.mjs --root "$RUNNER_TEMP/dsh-ops-release/package" --json > release-report.json
+      - name: Upload compatibility evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compatibility-${{ matrix.release }}-node-${{ matrix.node }}
+          path: release-report.json
+
   lint:
     name: Syntax and metadata
     runs-on: ubuntu-latest

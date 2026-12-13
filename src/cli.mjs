@@ -13,9 +13,8 @@ import process from 'node:process';
 import { parseArgs } from 'node:util';
 import {
   resolvePackageRoot, hostTarget, inspectPatches,
-  applyPatches, backupFiles, restoreFromBackup,
+  applyPatches, backupFiles, restoreFromBackup, selectPatches,
 } from './engine.mjs';
-import { patchesFor } from './patch-source.mjs';
 
 const NAME = 'dsh-ops-arm64';
 const VERSION = JSON.parse(
@@ -48,7 +47,7 @@ Options
   --target <t>       Override the detected target, e.g. linux-arm64.
   --dry-run          With apply: report what would change, write nothing.
   --only <ids>       Comma-separated patch ids to restrict the run.
-  --json             Machine-readable output on stdout.
+  --json            Machine-readable output on stdout.
   -h, --help         This text.
   -V, --version      Print the version.
 
@@ -124,7 +123,33 @@ function main(argv) {
   }
 
   const command = positionals[0] ?? 'status';
-  const only = flags.only ? flags.only.split(',').map(s => s.trim()).filter(Boolean) : undefined;
+  if (!['status', 'apply', 'revert', 'list'].includes(command) || positionals.length > 1) {
+    process.stderr.write(`Unknown command or extra arguments: ${positionals.join(' ')}\n\n` + USAGE);
+    return EXIT.usage;
+  }
+  if ((flags['dry-run'] && command !== 'apply') || (flags.only !== undefined && command === 'revert')) {
+    process.stderr.write('--dry-run requires apply; --only is supported by apply, status and list.\n');
+    return EXIT.usage;
+  }
+  const only = flags.only !== undefined ? flags.only.split(',').map(s => s.trim()).filter(Boolean) : undefined;
+
+  const target = flags.target ?? hostTarget();
+  const patches = selectPatches({ target, only });
+
+  if (command === 'list') {
+    if (flags.json) {
+      process.stdout.write(JSON.stringify(patches, null, 2) + '\n');
+      return EXIT.ok;
+    }
+    for (const p of patches) {
+      process.stdout.write(`\n  ${p.id}  [${p.group}]\n`);
+      process.stdout.write(`    file:  ${p.file}\n`);
+      process.stdout.write(`    title: ${p.title}\n`);
+      process.stdout.write(`    why:   ${p.why}\n`);
+    }
+    process.stdout.write(`\n  ${patches.length} patches for ${target}\n`);
+    return EXIT.ok;
+  }
 
   let root;
   try {
@@ -134,27 +159,9 @@ function main(argv) {
     return EXIT.unsupported;
   }
 
-  const target = flags.target ?? hostTarget();
-
-  if (command === 'list') {
-    const patches = patchesFor({ target });
-    if (flags.json) {
-      process.stdout.write(JSON.stringify(patches, null, 2) + '\n');
-      return EXIT.ok;
-    }
-    for (const p of patches) {
-      process.stdout.write(`\n  \${p.id}  [${p.group}]\n`);
-      process.stdout.write(`    file:  ${p.file}\n`);
-      process.stdout.write(`    title: ${p.title}\n`);
-      process.stdout.write(`    why:   ${p.why}\n`);
-    }
-    process.stdout.write(`\n  ${patches.length} patches for ${target}\n`);
-    return EXIT.ok;
-  }
-
   if (command === 'status') {
-    const states = inspectPatches({ root, target });
-    const pending = states.filter(s => s.state === 'pending' || s.state === 'stale' || s.state === 'conflict');
+    const states = inspectPatches({ root, target, only });
+    const pending = states.filter(s => s.state !== 'applied');
 
     if (flags.json) {
       process.stdout.write(JSON.stringify({ root, target, states }, null, 2) + '\n');
@@ -174,13 +181,16 @@ function main(argv) {
 
   if (command === 'apply') {
     const backupDir = path.join(root, '.dsh-ops-arm64', target);
-    if (!flags['dry-run']) {
-      const saved = backupFiles({ root, target, backupDir });
+    let result = applyPatches({ root, target, dryRun: true, only });
+    if (!flags['dry-run'] && result.failed.length === 0) {
+      const saved = backupFiles({ root, target, backupDir, only });
       if (!flags.json && saved.length > 0) {
         process.stdout.write(`\n  saved ${saved.length} original file(s) to ${backupDir}\n`);
       }
+      result = applyPatches({ root, target, only });
+    } else if (!flags['dry-run']) {
+      result = { ...result, applied: [], dryRun: false };
     }
-    const result = applyPatches({ root, target, dryRun: flags['dry-run'], only });
 
     if (flags.json) {
       process.stdout.write(JSON.stringify({ root, target, ...result }, null, 2) + '\n');
@@ -198,7 +208,7 @@ function main(argv) {
 
   if (command === 'revert') {
     const backupDir = path.join(root, '.dsh-ops-arm64', target);
-    const restored = restoreFromBackup({ root, backupDir });
+    const restored = restoreFromBackup({ root, backupDir, target });
     if (flags.json) {
       process.stdout.write(JSON.stringify({ root, restored }, null, 2) + '\n');
     } else if (restored.length === 0) {
@@ -211,13 +221,13 @@ function main(argv) {
     return EXIT.ok;
   }
 
-  process.stderr.write(`Unknown command: ${command}\n\n` + USAGE);
-  return EXIT.usage;
 }
 
 try {
   process.exitCode = main(process.argv.slice(2));
 } catch (error) {
   process.stderr.write('error: ' + (error instanceof Error ? error.message : String(error)) + '\n');
-  process.exitCode = EXIT.internal;
+  process.exitCode = error?.code === 'ERR_PATCH_SELECTION' || error?.code?.startsWith('ERR_PARSE_ARGS_')
+    ? EXIT.usage : ['ERR_UNSUPPORTED_TARGET', 'ERR_BACKUP_SAFETY'].includes(error?.code)
+      ? EXIT.unsupported : EXIT.internal;
 }
