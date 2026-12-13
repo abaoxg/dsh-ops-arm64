@@ -12,7 +12,7 @@ const script = fileURLToPath(new URL('../scripts/build-worker.sh', import.meta.u
 const result = file => ({ status: 'completed', failed: 0, complete: true, truncated: false, matched: 2,
   items: ['alpha beta', 'alpha again'].map((text, index) => ({ path: file, line: index + 1, text })) });
 function temp(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'worker-test-'));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'worker-test-')));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   return root;
 }

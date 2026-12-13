@@ -9,7 +9,7 @@ import { pristineTree } from './fixtures/pristine.mjs';
 import { discoverRoots, verifyRelease } from '../scripts/verify-releases.mjs';
 
 function packageFixture(t, { broken = false } = {}) {
-  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'release-verifier-test-'));
+  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'release-verifier-test-')));
   t.after(() => fs.rmSync(parent, { recursive: true, force: true }));
   const root = path.join(parent, '0.5.7', 'package');
   for (const [file, text] of Object.entries(pristineTree())) {
