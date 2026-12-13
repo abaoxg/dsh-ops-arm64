@@ -135,7 +135,10 @@ dependency you do not control:
 
 1. **Fail closed.** A patch either matches once or the run aborts. No fuzzy
    matching, no partial edit.
-2. **Atomic sets.** A single failure means nothing is written at all.
+2. **Whole-set preflight and I/O rollback.** A missing or ambiguous anchor
+   aborts before writes. Ordinary synchronous write failures trigger restoration
+   of every attempted file; restoration failures are reported explicitly.
+   This does not provide crash safety or isolation from concurrent updates.
 3. **Reversibility.** Originals are saved before the first write, so `revert`
    needs neither network nor a reinstall.
 4. **Testability without the dependency.** The fixtures are the pristine
