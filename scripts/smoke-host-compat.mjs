@@ -76,7 +76,7 @@ try {
   }
   const { mountConsumer: outerMount } = await import(outerURL);
   firstMount = ctx.plugin({ name: 'smoke-first', apply: inner => { outerMount(inner, plan('a')); } });
-  secondMount = ctx.plugin({ name: 'smoke-second', apply: inner => { mountConsumer(inner, plan('b')); } }); });
+  secondMount = ctx.plugin({ name: 'smoke-second', apply: inner => { mountConsumer(inner, plan('b')); } });
   await firstMount; await secondMount;
   assert.equal(ctx.tools.getAll(agent).length, 0);
   check('missing-dependency-stays-inactive');
