@@ -1,0 +1,17 @@
+{
+  "name": "@abaoxg/dsh-ops-arm64",
+  "version": "0.5.7-arm64.1",
+  "title": {
+    "zh": "dsh-ops Linux arm64",
+    "en": "dsh-ops Linux arm64"
+  },
+  "summary": {
+    "zh": "dsh-ops 0.5.7 的独立 Linux arm64 固定文件工具候选包，保留宿主 shell；仅针对 DSH 0.3.0-rc.1，PTC 尚未实测，尚未公开发布。",
+    "en": "Independent Linux arm64 fixed file tooling candidate derived from dsh-ops 0.5.7, retaining host shell tools; DSH 0.3.0-rc.1 only. PTC is untested. Not publicly released."
+  },
+  "category": "tools",
+  "tags": ["dev"],
+  "keywords": ["linux-arm64", "aarch64", "dsh-ops", "原生文件工具"],
+  "screenshots": [],
+  "homepage": "https://github.com/abaoxg/dsh-ops-arm64"
+}
