@@ -105,7 +105,7 @@ The workspace link was already installed in the Web profile. With
 `changed: true`, `application: applied` and `warnings: []` for both changes.
 The running session then exercised the real OPS file tools: `write_file` with
 revision `absent` created 36 bytes of Chinese text; `edit_file` with CAS produced
-48 bytes; `read_files` returned the expected content`; and `remove` with CAS
+48 bytes; `read_files` returned the expected content; and `remove` with CAS
 succeeded. A final `ops_stat` confirmed `exists: false` and `revision: absent`.
 This establishes activation and that live file-operation cycle; it does not
 establish that every file tool or all plugin features have been exercised live.
