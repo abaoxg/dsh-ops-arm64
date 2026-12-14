@@ -19,6 +19,54 @@ const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const inside = (root, candidate) => candidate === root || candidate.startsWith(root + path.sep);
 const writeJson = (file, value) => fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n');
 
+function candidateDetail(language) {
+  return language === 'zh'
+    ? `# dsh-ops Linux arm64
+
+源自 [dsh-ops 0.5.7](https://github.com/T-Auto/dsh-ops) 的独立 Linux arm64 候选包，仅针对 DSH ${HOST} / Cordis 4.2.0。尚待完成宿主界面验收。
+
+## 功能与边界
+
+- 现代适配支持固定的 15 个原生文件工具候选集合；实际可用工具受预设作用域、插件启用状态和宿主文件策略约束。
+- 使用宿主 shell；官方工具保持可见。OPS shell、动态发现、外部 provider、result 引用和自动隐藏官方工具均不可用。
+- 兼容设置只读；保存的旧版 shell、常驻工具、动态发现、执行器和 PTC 披露选项不控制此固定工具集合。PTC 未实测。
+- 兼容卡不是工具激活报告，也不证明 worker 健康或某个会话已具备全部工具。
+- Android proot 编辑可能报告 SELinux 元数据恢复失败；内容与 CAS 通过不代表全部元数据已保留。
+
+## 入口与反馈
+
+在宿主插件列表找到“dsh-ops Linux arm64”，通过“包含的组件”打开条目 dsh-ops-arm64 的只读兼容设置。使用宿主 bundle 或条目启用开关启停插件。
+
+能力报告不可读时，页面显示未知状态并暂不提供设置操作；重新连接宿主后重开此页。此包不提供 DSH Go 原生面板，也不声明其他平台或 DSH 版本支持。
+
+## 来源
+
+保留上游 MIT 许可证和 NOTICE；独立适配项目：[abaoxg/dsh-ops-arm64](https://github.com/abaoxg/dsh-ops-arm64)。
+`
+    : `# dsh-ops Linux arm64
+
+Independent Linux arm64 candidate derived from [dsh-ops 0.5.7](https://github.com/T-Auto/dsh-ops), for DSH ${HOST} / Cordis 4.2.0 only. Host UI acceptance remains pending.
+
+## Capabilities and limits
+
+- Modern adaptation supports a fixed candidate set of 15 native file tools. Effective tools depend on preset scope, enable state and host file policy.
+- Use host shell tools; official tools remain visible. OPS shell, dynamic discovery, external providers, result references and automatic official-tool hiding are unavailable.
+- Compatibility settings are read-only. Saved legacy shell, resident-tool, discovery, executor and PTC disclosure choices do not control this fixed tool surface. PTC is untested.
+- The compatibility card is not an activation report and does not verify worker health or a session's effective tools.
+- Android proot edits may report failed SELinux metadata restoration; successful content and CAS operations do not establish complete metadata preservation.
+
+## Entry and feedback
+
+Find “dsh-ops Linux arm64” in the host plugin list, then open the dsh-ops-arm64 row through “Included components” for read-only compatibility settings. Use the host bundle or row enable switch to enable or disable the plugin.
+
+When the capability report cannot be read, the page shows an unknown state and withholds settings actions. Reconnect the host and reopen the page. This package provides no DSH Go native panel and claims no other platforms or DSH versions.
+
+## Source
+
+Upstream MIT LICENSE and NOTICE are retained. Independent adaptation: [abaoxg/dsh-ops-arm64](https://github.com/abaoxg/dsh-ops-arm64).
+`;
+}
+
 function safeRelative(value) {
   if (typeof value !== 'string' || !value || value.includes('\\') || path.posix.isAbsolute(value)
     || value.split('/').some(part => part === '..' || part === '.') || value.includes('\0'))
@@ -224,6 +272,10 @@ export function prepareMarketBundle({ source, output, pack = true } = {}) {
     const locale = json(file);
     if (!locale.meta) continue;
     locale.meta.title = 'dsh-ops Linux arm64';
+    const detail = `docs/arm64-detail.${language}.md`;
+    fs.mkdirSync(path.join(bundle, 'docs'), { recursive: true });
+    fs.writeFileSync(path.join(bundle, detail), candidateDetail(language));
+    locale.meta.detail = detail;
     const notice = language === 'zh'
       ? `独立 Linux arm64 候选包，仅针对 DSH ${HOST}。现代适配只提供固定文件工具，使用宿主 shell；OPS shell、动态发现、外部提供者、结果引用及自动隐藏官方工具不可用。PTC 未实测。尚未公开发布，打包通过不代表宿主验收。以下上游描述仅作来源参考。`
       : `Independent Linux arm64 candidate for DSH ${HOST} only; unpublished, packaging checks do not establish host acceptance. Modern adaptation provides fixed file tools and uses host shell tools; OPS shell, dynamic discovery, external providers, result references and automatic official-tool hiding are unavailable. PTC is untested. Upstream description below is retained as source context.`;

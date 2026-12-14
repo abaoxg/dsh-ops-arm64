@@ -42,6 +42,7 @@ function fixture(t) {
   put('lib/execution/runtime.js', "export const PLATFORMS = Object.freeze(['linux-x64', 'linux-arm64']);");
   put('bin/dsh-ops.mjs', '#!/usr/bin/env node\nconsole.log("operator");\n');
   put('locale/en.json', { meta: { title: 'OPS', detail: 'docs/DETAIL.md' } });
+  put('locale/zh.json', { meta: { title: 'OPS', detail: 'docs/DETAIL.md' } });
   put('docs/DETAIL.md', 'Details\n');
   put('docs/icon.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
   put('dsh-plugin.json', { name: 'dsh-ops', version: '0.5.7', contributes: { 'x-components': [{ id: 'dsh-ops', entry: 'dsh-ops', targets: ['linux-x64'] }] } });
@@ -89,6 +90,18 @@ test('packs an independent scoped bundle; preserves input/notices and narrows id
   assert.match(files.get('lib/client.js').toString(), /key: `@abaoxg\/dsh-ops-arm64#\$\{row_schema_js_1\.ROW_ID\}`/);
   assert.match(files.get('lib/components/defaults.js').toString(), /`@abaoxg\/dsh-ops-arm64\/\$\{component\}`/);
   assert.match(JSON.parse(files.get('locale/en.json')).meta.description, /0.3.0-rc.1 only; unpublished/);
+  for (const language of ['en', 'zh']) {
+    const locale = JSON.parse(files.get(`locale/${language}.json`));
+    assert.equal(locale.meta.detail, `docs/arm64-detail.${language}.md`);
+    const detail = files.get(locale.meta.detail).toString();
+    assert.match(detail, /dsh-ops-arm64/);
+    assert.match(detail, /0\.3\.0-rc\.1/);
+    assert.match(detail, /15/);
+    assert.match(detail, language === 'en' ? /settings are read-only/ : /设置只读/);
+    assert.match(detail, language === 'en' ? /PTC is untested/ : /PTC 未实测/);
+    assert.doesNotMatch(detail, /dsh-ops>/);
+  }
+  assert.equal(files.get('docs/DETAIL.md').toString(), 'Details\n');
   assert.match(files.get('lib/settings/companion.js').toString(), /SELF = '@abaoxg\/dsh-ops-arm64'/);
   assert.match(files.get('lib/profile-install.js').toString(), /`@abaoxg\/dsh-ops-arm64@\$\{version\}`/);
   assert.match(files.get('lib/config-updates.js').toString(), /'@abaoxg\/dsh-ops-arm64\/shell'/);
